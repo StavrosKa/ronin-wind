@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="el">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ρόνιν στον άνεμο: 4 εκδοχές</title>
+<style>
+  :root{
+    --paper:#efe3c8;
+    --cream:#f7f0dc;
+    --ink:#2b2118;
+    --rust:#b4532a;
+    --mustard:#d89b32;
+    --teal:#2f5d5a;
+    --night:#1c3634;
+  }
+  *{box-sizing:border-box}
+  body{
+    margin:0;padding:40px 24px;
+    background:var(--paper);
+    color:var(--ink);
+    font-family:Georgia,"Times New Roman",serif;
+  }
+  header{max-width:1100px;margin:0 auto 32px;border-bottom:3px double var(--ink);padding-bottom:16px}
+  header h1{margin:0;font-size:34px;letter-spacing:.02em}
+  header p{margin:6px 0 0;font-family:"Courier New",monospace;font-size:13px;color:var(--rust);text-transform:uppercase;letter-spacing:.12em}
+  .grid{max-width:1100px;margin:0 auto;display:grid;grid-template-columns:repeat(auto-fit,minmax(440px,1fr));gap:32px}
+  .card{background:var(--cream);border:2px solid var(--ink);box-shadow:8px 8px 0 var(--ink);padding:14px 14px 18px}
+  .card .tag{font-family:"Courier New",monospace;font-size:12px;letter-spacing:.14em;color:var(--rust);margin:0 0 4px}
+  .card h2{margin:0 0 10px;font-size:22px}
+  .stage{border:2px solid var(--ink);overflow:hidden}
+  .stage svg{display:block;width:100%;height:auto}
+  .card p.note{margin:12px 0 0;font-size:14px;line-height:1.5}
+  .gust{fill:none;stroke-width:2.2;stroke-linecap:round;stroke-dasharray:110 420;animation:gust 3.2s linear infinite}
+  @keyframes gust{to{stroke-dashoffset:-530}}
+  .grass{fill:none;stroke-width:2;stroke-linecap:round}
+  .trail{fill:none;stroke-width:3;stroke-linecap:round;stroke-dasharray:260;stroke-dashoffset:260;animation:draw 2.8s ease-in-out infinite}
+  @keyframes draw{0%{stroke-dashoffset:260}50%,70%{stroke-dashoffset:0}100%{stroke-dashoffset:-260}}
+  .leaf{opacity:.85}
+  .sun{animation:pulse 4s ease-in-out infinite}
+  @keyframes pulse{50%{opacity:.8}}
+</style>
+</head>
+<body>
+
+<header>
+  <h1>Ρόνιν στον άνεμο</h1>
+  <p>Mockup · 4 εκδοχές · retro παλέτα</p>
+</header>
+
+<div class="grid">
+
+  <article class="card">
+    <p class="tag">Ι · ΧΑΡΤΙΝΗ ΡΙΠΗ</p>
+    <h2>Μελάνι σε χαρτί</h2>
+    <div class="stage" id="v1"></div>
+    <p class="note">Ο μανδύας ταλαντεύεται με skew. Ριπές μελανιού περνούν πάνω από το χαρτί. Η πιο καθαρή και ήρεμη εκδοχή.</p>
+  </article>
+
+  <article class="card">
+    <p class="tag">ΙΙ · ΗΛΙΟΒΑΣΙΛΕΜΑ</p>
+    <h2>Ρετρό ηλιοβασίλεμα</h2>
+    <div class="stage" id="v2"></div>
+    <p class="note">Ρίγες ήλιου σε rust και mustard, λόφος σε teal. Το γρασίδι γέρνει με τον άνεμο και ο μανδύας έχει μεγαλύτερο πλάτος.</p>
+  </article>
+
+  <article class="card">
+    <p class="tag">ΙΙΙ · ΤΟΞΟ ΛΕΠΙΔΑΣ</p>
+    <h2>Η καταγραφή της κοπής</h2>
+    <div class="stage" id="v3"></div>
+    <p class="note">Η κατάνα περιστρέφεται γύρω από τη λαβή και αφήνει ίχνος. Το ίχνος σχεδιάζεται και σβήνει σε κύκλο. Η πιο δραματική εκδοχή.</p>
+  </article>
+
+  <article class="card">
+    <p class="tag">IV · ΝΥΧΤΕΡΙΝΟΣ ΚΥΛΙΝΔΡΟΣ</p>
+    <h2>Χαρτομάνα σε σκοτάδι</h2>
+    <div class="stage" id="v4"></div>
+    <p class="note">Η μορφή μπαίνει σε κύλινδρο σε σκούρο teal. Φύλλα πέφτουν με τον άνεμο. Η πιο «ατμοσφαιρική» εκδοχή.</p>
+  </article>
+
+</div>
+
+<script>
+// Κοινή σιλουέτα ρόνιν. Η κίνηση γίνεται με SMIL, ώστε να δουλεύει σωστά μέσα σε SVG.
+function ronin(c, capeSkew, bladeRot){
+  return `
+  <g transform="translate(0,-84)">
+    <g>
+      <animateTransform attributeName="transform" type="skewX" values="${capeSkew}" dur="2.6s" repeatCount="indefinite"/>
+      <path d="M-6,0 Q-62,14 -100,56 Q-70,50 -52,78 Q-40,46 -10,50 Z" fill="${c}"/>
+    </g>
+  </g>
+  <path d="M-12,-88 L12,-88 L14,-40 L-14,-40 Z" fill="${c}"/>
+  <path d="M-14,-40 L-19,0 L-8,0 L0,-36 L8,0 L19,0 L14,-40 Z" fill="${c}"/>
+  <circle cx="0" cy="-100" r="10" fill="${c}"/>
+  <path d="M-24,-104 Q0,-122 24,-104 Q0,-108 -24,-104 Z" fill="${c}"/>
+  <g transform="translate(8,-62)">
+    <g>
+      <animateTransform attributeName="transform" type="rotate" values="${bladeRot}" dur="2.8s" repeatCount="indefinite"/>
+      <line x1="0" y1="0" x2="52" y2="-40" stroke="${c}" stroke-width="2.5" stroke-linecap="round"/>
+      <line x1="-5" y1="5" x2="5" y2="-5" stroke="${c}" stroke-width="3.5" stroke-linecap="round"/>
+    </g>
+  </g>`;
+}
+
+function svg(bg, inner){
+  return `<svg viewBox="0 0 400 300" xmlns="http://www.w3.org/2000/svg">${bg}${inner}</svg>`;
+}
+
+// Ι · Χάρτινη ριπή
+document.getElementById('v1').innerHTML = svg(
+  `<rect width="400" height="300" fill="#f7f0dc"/>
+   <path d="M0,262 L400,262" stroke="#2b2118" stroke-width="2"/>`,
+  `<path class="gust" d="M10,70 Q120,50 220,80 T395,66"/>
+   <path class="gust" style="animation-delay:-1s" d="M0,110 Q110,94 230,120 T400,104"/>
+   <path class="gust" style="animation-delay:-2s" d="M30,150 Q130,132 250,158 T400,140"/>
+   <path class="gust" style="animation-delay:-.5s" d="M0,190 Q100,172 210,198 T390,186"/>
+   <g transform="translate(170,262) scale(1.2)">${ronin('#2b2118', '-4;6;-4', '-6 8 -62;6 8 -62;-6 8 -62')}</g>`
+);
+
+// ΙΙ · Ρετρό ηλιοβασίλεμα
+document.getElementById('v2').innerHTML = svg(
+  `<rect width="400" height="300" fill="#f7f0dc"/>
+   <rect y="0" width="400" height="60" fill="#d89b32"/>
+   <rect y="60" width="400" height="40" fill="#e0b24f"/>
+   <rect y="100" width="400" height="40" fill="#b4532a"/>
+   <circle class="sun" cx="200" cy="110" r="62" fill="#b4532a"/>
+   <path d="M0,220 Q90,160 180,205 T400,190 L400,300 L0,300 Z" fill="#2f5d5a"/>
+   <path d="M0,262 L400,262" stroke="#2b2118" stroke-width="2"/>`,
+  `<line class="grass" x1="30" y1="262" x2="30" y2="238" stroke="#2b2118">
+     <animateTransform attributeName="transform" type="rotate" values="-8 30 262;8 30 262;-8 30 262" dur="3s" repeatCount="indefinite"/></line>
+   <line class="grass" x1="70" y1="262" x2="70" y2="242" stroke="#2b2118">
+     <animateTransform attributeName="transform" type="rotate" values="6 70 262;-6 70 262;6 70 262" dur="2.4s" repeatCount="indefinite"/></line>
+   <line class="grass" x1="340" y1="262" x2="340" y2="236" stroke="#2b2118">
+     <animateTransform attributeName="transform" type="rotate" values="-10 340 262;10 340 262;-10 340 262" dur="3.4s" repeatCount="indefinite"/></line>
+   <g transform="translate(170,262) scale(1.2)">${ronin('#2b2118', '-10;14;-10', '-10 8 -62;8 8 -62;-10 8 -62')}</g>`
+);
+
+// ΙΙΙ · Τόξο λεπίδας
+document.getElementById('v3').innerHTML = svg(
+  `<rect width="400" height="300" fill="#f7f0dc"/>
+   <path d="M0,262 L400,262" stroke="#2b2118" stroke-width="2"/>
+   <path d="M200,70 A110,110 0 0 1 320,190" fill="none" stroke="#d89b32" stroke-width="1.5" stroke-dasharray="3 5"/>`,
+  `<path class="trail" d="M175,165 Q200,70 292,122" stroke="#b4532a" pathLength="260"/>
+   <g transform="translate(150,262) scale(1.2)">${ronin('#2b2118', '-4;4;-4', '-40 8 -62;50 8 -62;-40 8 -62')}</g>`
+);
+
+// IV · Νυχτερινός κύλινδρος
+document.getElementById('v4').innerHTML = svg(
+  `<rect width="400" height="300" fill="#1c3634"/>
+   <rect x="58" y="30" width="284" height="240" fill="#f7f0dc"/>
+   <rect x="44" y="22" width="312" height="16" rx="8" fill="#b4532a" stroke="#2b2118" stroke-width="2"/>
+   <rect x="44" y="262" width="312" height="16" rx="8" fill="#b4532a" stroke="#2b2118" stroke-width="2"/>
+   <circle cx="200" cy="130" r="34" fill="#d89b32" opacity=".9"/>`,
+  `<g transform="translate(200,240) scale(1.1)">${ronin('#2b2118', '-3;5;-3', '-30 8 -62;20 8 -62;-30 8 -62')}</g>
+   <circle class="leaf" r="4" fill="#b4532a">
+     <animateMotion path="M120,40 q30,40 -10,90 t-15,100" dur="6s" repeatCount="indefinite"/>
+   </circle>
+   <circle class="leaf" r="3" fill="#2f5d5a">
+     <animateMotion path="M290,50 q-30,50 10,100 t10,90" dur="7s" begin="-2s" repeatCount="indefinite"/>
+   </circle>
+   <circle class="leaf" r="3.5" fill="#d89b32">
+     <animateMotion path="M220,40 q-20,50 15,95 t-5,95" dur="5.5s" begin="-1s" repeatCount="indefinite"/>
+   </circle>`
+);
+</script>
+
+</body>
+</html>
