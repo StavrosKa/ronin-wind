@@ -1,6 +1,7 @@
-import * as THREE from 'three';
+﻿import * as THREE from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { makeBackground, makePetals } from './background.js';
+import { setupMotion } from './motion.js';
 import { paintFigure, setLineResolution } from './paint.js';
 
 const stage = document.getElementById('stage');
@@ -24,6 +25,7 @@ const gltf = await new GLTFLoader().loadAsync('/models/ronin.glb');
 const ronin = gltf.scene;
 scene.add(ronin);
 paintFigure(ronin);
+const motion = setupMotion(ronin, scene);
 
 function resize() {
   const { clientWidth: w, clientHeight: h } = stage;
@@ -34,15 +36,21 @@ function resize() {
 resize();
 new ResizeObserver(resize).observe(stage);
 
-const clock = new THREE.Clock();
-function frame() {
-  const t = clock.getElapsedTime();
+let frozen = false;
+function tick(t) {
   bg.update(t);
+  motion(t);
   petals.update(t);
   // barely-there camera drift; no parallax layers
   camera.position.set(CAM.x + 0.025 * Math.sin(t * 0.21), CAM.y + 0.018 * Math.sin(t * 0.17 + 1), CAM.z);
   renderer.render(scene, camera);
+}
+const clock = new THREE.Clock();
+function frame() {
+  if (!frozen) tick(clock.getElapsedTime());
   requestAnimationFrame(frame);
 }
 frame();
+// deterministic stepping for screenshots: window.__seek(seconds)
+window.__seek = (T) => { frozen = true; for (let s = 0; s <= T; s += 1 / 60) tick(s); };
 window.__ready = true;

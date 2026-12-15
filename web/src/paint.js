@@ -94,7 +94,9 @@ export function paintFigure(root) {
     const edges = new THREE.EdgesGeometry(geo, angle).attributes.position.array;
     for (const [amp, seed, px, a] of [[0.007, 11, 3.2, 1], [0.012, 97, 1.6, 0.7]]) {
       const lg = new LineSegmentsGeometry();
-      lg.setPositions(wobble(edges, amp, seed + name.length));
+      const pos = wobble(edges, amp, seed + name.length);
+      lg.setPositions(pos);
+      if (/^Cape/.test(name)) (mesh.userData.lines ||= []).push({ lg, base: Float32Array.from(pos) });
       const line = new LineSegments2(lg, lineMat(px, a));
       line.renderOrder = 2;
       mesh.add(line);
@@ -103,4 +105,5 @@ export function paintFigure(root) {
 }
 
 export const setLineResolution = (w, h) => lineMats.forEach((m) => m.resolution.set(w, h));
+
 
