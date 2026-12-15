@@ -10,10 +10,10 @@ const stage = document.getElementById('stage');
 const renderer = new THREE.WebGLRenderer({ antialias: false, preserveDrawingBuffer: true });
 renderer.toneMapping = THREE.NoToneMapping; // the post pass owns tone mapping and the final grade
 renderer.shadowMap.enabled = true;
-renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 renderer.setPixelRatio(Math.min(devicePixelRatio, 1.5));
 stage.insertBefore(renderer.domElement, stage.firstChild);
 
+const figureLoad = loadFigure(new GLTFLoader(), '/models/ronin.glb'); // fetch + parse while the rest of the scene is set up
 const camera = new THREE.PerspectiveCamera(30, 16 / 9, 0.1, 250);
 const scene = new THREE.Scene();
 scene.add(camera);
@@ -60,20 +60,20 @@ const fill = new THREE.DirectionalLight(0xb7c3cf, 3.2);
 fill.position.set(-6, 3, 1);
 scene.add(fill);
 
-const sky = makeSky(camera, renderer);
+performance.mark('a-start'); const sky = makeSky(camera, renderer);
 scene.add(makeGround());
 const dust = makeParticles();
 scene.add(dust.points);
 
-const ronin = await loadFigure(new GLTFLoader(), '/models/ronin.glb');
-scene.add(ronin);
+performance.mark('b-env'); const ronin = await figureLoad;
+performance.mark('c-glb'); scene.add(ronin);
 const motion = setupMotion(ronin, scene);
 const post = createPost(renderer);
 
-const res = new THREE.Vector2();
+performance.mark('d-post'); const res = new THREE.Vector2();
 function resize() {
   const w = stage.clientWidth, h = stage.clientHeight, dpr = renderer.getPixelRatio();
-  renderer.setSize(w, h, false);
+  renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix();
   res.set(Math.round(w * dpr), Math.round(h * dpr));
   post.resize(res.x, res.y);
   dust.material.uniforms.uScale.value = 34 * dpr * (h / 720);
@@ -115,7 +115,7 @@ addEventListener('keydown', (e) => {
 setInterval(() => { if (motion.pose === 'guard') mark($('.row[data-group=pose]'), 'guard'); }, 400);
 
 // ---- loop
-let frozen = false, last = 0;
+let frozen = false, last = 0, first = true;
 function tick(t) {
   const dt = Math.min(0.05, Math.max(0.0001, t - last)); last = t;
   U.uTime.value = t;
@@ -129,13 +129,15 @@ function tick(t) {
   controls.update();
   sky.update(res);
   post.render(scene, camera, t, dt);
+  if (first) { first = false; performance.mark('e-frame1'); }
 }
 const t0 = performance.now();
 (function frame() {
   if (!frozen) tick((performance.now() - t0) / 1000);
   requestAnimationFrame(frame);
 })();
-$('#loading').classList.add('done');
+requestAnimationFrame(() => requestAnimationFrame(() => $('#loading').classList.add('done')));
+addEventListener('keydown', (e) => { if (e.key === 'f' || e.key === 'F') document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen(); });
 
 // deterministic stepping for screenshots: __seek(seconds, {pose, view, grade, wind})
 window.__seek = (T, o = {}) => {
