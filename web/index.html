@@ -1,19 +1,73 @@
-<!DOCTYPE html>
-<html lang="en">
+﻿<!DOCTYPE html>
+<html lang="el">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>ronin-wind</title>
 <style>
-  html, body { margin: 0; height: 100%; background: #2B2118; }
-  body { display: grid; place-items: center; }
-  /* fixed 16:9 canvas, letterboxed in ink */
-  #stage { width: min(100vw, 100vh * 16 / 9); aspect-ratio: 16 / 9; }
-  #stage canvas { width: 100%; height: 100%; display: block; }
+  :root { --ink: #0d0d0c; --bone: #e9e6df; --dim: #b9b5ab; --line: rgba(233,230,223,.18); }
+  html, body { margin: 0; height: 100%; background: #050505; color: var(--bone); font-family: Georgia, 'Times New Roman', serif; }
+  body { display: grid; place-items: center; overflow: hidden; }
+  /* fixed 16:9 canvas */
+  #stage { position: relative; width: min(100vw, 100vh * 16 / 9); aspect-ratio: 16 / 9; overflow: hidden; }
+  #stage canvas { width: 100%; height: 100%; display: block; cursor: grab; }
+  #stage canvas:active { cursor: grabbing; }
+
+  #ui { position: absolute; left: 14px; top: 14px; bottom: 14px; width: 214px; display: flex; flex-direction: column; gap: 10px;
+        padding: 12px 12px 10px; box-sizing: border-box; background: rgba(10,10,9,.62); border: 1px solid var(--line);
+        backdrop-filter: blur(6px); transition: transform .35s ease, opacity .35s ease; overflow-y: auto; scrollbar-width: none; }
+  #ui.hidden { transform: translateX(-120%); opacity: 0; pointer-events: none; }
+  #ui h1 { margin: 0; font-size: 15px; font-weight: normal; letter-spacing: .26em; text-transform: uppercase; }
+  #ui h1 small { display: block; margin-top: 3px; font-size: 10px; letter-spacing: .18em; color: var(--dim); }
+  .grp { border-top: 1px solid var(--line); padding-top: 8px; }
+  .grp > b { display: block; margin-bottom: 6px; font: 600 10px/1 ui-monospace, Consolas, monospace; letter-spacing: .2em; text-transform: uppercase; color: var(--dim); }
+  .row { display: flex; flex-wrap: wrap; gap: 5px; }
+  button { font: 12px/1 Georgia, serif; letter-spacing: .04em; color: var(--bone); background: rgba(233,230,223,.06); border: 1px solid var(--line);
+           padding: 7px 9px; cursor: pointer; transition: background .15s, border-color .15s, color .15s; }
+  button:hover { background: rgba(233,230,223,.16); border-color: rgba(233,230,223,.45); }
+  button.on { background: var(--bone); color: var(--ink); border-color: var(--bone); }
+  button:focus-visible { outline: 2px solid var(--bone); outline-offset: 2px; }
+  label.sl { display: flex; align-items: center; gap: 8px; font-size: 12px; color: var(--bone); }
+  input[type=range] { flex: 1; accent-color: var(--bone); }
+  #toggle { position: absolute; left: 14px; top: 14px; z-index: 3; display: none; }
+  #ui.hidden ~ #toggle { display: block; }
+  #hide { margin-left: auto; padding: 4px 7px; }
+  .head { display: flex; align-items: flex-start; gap: 6px; }
+  .hint { position: absolute; right: 16px; bottom: 12px; font: 10px/1 ui-monospace, Consolas, monospace; letter-spacing: .16em; color: rgba(233,230,223,.8);
+          text-shadow: 0 1px 3px #000; text-transform: uppercase; pointer-events: none; }
+  #loading { position: absolute; inset: 0; display: grid; place-items: center; background: #0a0a09; font-size: 12px; letter-spacing: .3em; text-transform: uppercase; color: var(--dim); transition: opacity .8s; }
+  #loading.done { opacity: 0; pointer-events: none; }
 </style>
 </head>
 <body>
-<div id="stage"></div>
+<div id="stage">
+  <aside id="ui" aria-label="Έλεγχοι">
+    <div class="head"><h1>Ρόνιν<small>στον άνεμο</small></h1><button id="hide" title="Απόκρυψη (H)">×</button></div>
+
+    <div class="grp"><b>Πόζα · 1–4</b><div class="row" data-group="pose">
+      <button data-v="idle" class="on">Ήρεμος</button><button data-v="draw">Ξεθήκωμα</button>
+      <button data-v="guard">Φρουρά</button><button data-v="slash">Κοπή</button></div></div>
+
+    <div class="grp"><b>Κάμερα</b><div class="row" data-group="cam">
+      <button data-v="profile" class="on">Προφίλ</button><button data-v="q3">¾</button>
+      <button data-v="front">Μπροστά</button><button data-v="back">Πίσω</button>
+      <button id="orbit">Αυτόματη περιστροφή</button></div></div>
+
+    <div class="grp"><b>Άνεμος</b><div class="row" data-group="wind">
+      <button data-v="0.05">Άπνοια</button><button data-v="0.35" class="on">Αύρα</button><button data-v="1">Θύελλα</button></div></div>
+
+    <div class="grp"><b>Ύφος</b><div class="row" data-group="grade">
+      <button data-v="charcoal" class="on">Κάρβουνο</button><button data-v="sepia">Σέπια</button>
+      <button data-v="dusk">Δειλινό</button><button data-v="night">Νύχτα</button></div></div>
+
+    <div class="grp"><b>Ατμόσφαιρα</b><div class="row">
+      <button id="rays" class="on">Ακτίνες</button><button id="dust" class="on">Σκόνη</button><button id="shadow" class="on">Σκιές</button></div>
+      <label class="sl" style="margin-top:8px">Πινελιά <input id="paint" type="range" min="0" max="1.4" step="0.05" value="0.8"></label></div>
+  </aside>
+  <button id="toggle">☰ Έλεγχοι</button>
+  <div class="hint">σύρε για περιστροφή · ροδέλα για ζουμ</div>
+  <div id="loading">φόρτωση</div>
+</div>
 <script type="module" src="/src/main.js"></script>
 </body>
 </html>
