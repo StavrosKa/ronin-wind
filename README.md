@@ -12,4 +12,5 @@ blender -b -P blender/build_ronin.py   # builds the figure, exports GLB to web/p
 cd web; npm install; npm run dev       # Three.js viewer
 ```
 
-`mockup/` holds the visual reference. Do not edit it.
+Build check: `cd web; npm run build` (output in `web/dist`, git-ignored). Debug: `window.__seek(seconds)` freezes the scene at a time for screenshots.\n\nNotes: painted shaders output the palette hex values directly (no tone mapping), so colours stay exact; the renderer is set to AgX for stock materials.\n\n`mockup/` holds the visual reference. Do not edit it.
+

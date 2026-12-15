@@ -45,12 +45,13 @@ function tick(t) {
   camera.position.set(CAM.x + 0.025 * Math.sin(t * 0.21), CAM.y + 0.018 * Math.sin(t * 0.17 + 1), CAM.z);
   renderer.render(scene, camera);
 }
-const clock = new THREE.Clock();
+const t0 = performance.now();
 function frame() {
-  if (!frozen) tick(clock.getElapsedTime());
+  if (!frozen) tick((performance.now() - t0) / 1000);
   requestAnimationFrame(frame);
 }
 frame();
 // deterministic stepping for screenshots: window.__seek(seconds)
 window.__seek = (T) => { frozen = true; for (let s = 0; s <= T; s += 1 / 60) tick(s); };
 window.__ready = true;
+
