@@ -122,8 +122,11 @@ blob("FootFront", (0.5, 0, 0.04), (0.22, 0.09, 0.06), "ink")
 blob("FootBack", (-0.52, 0, 0.04), (0.22, 0.09, 0.06), "ink")
 limb("Torso", hip, chest, 0.2, 0.25, "robe", 8)
 limb("Sash", (0, 0, 0.93), (0.02, 0, 1.04), 0.215, 0.215, "ink", 8)
-limb("Neck", (0.08, 0, 1.42), (0.12, 0, 1.58), 0.075, 0.065, "skin", 6)
+limb("Neck", (0.1, 0, 1.45), (0.14, 0, 1.6), 0.06, 0.055, "skin", 6)
 blob("Head", head, (0.12, 0.11, 0.13), "skin")
+blob("Hair", (0.1, 0, 1.67), (0.12, 0.115, 0.12), "ink")                # hair behind the face
+limb("Ponytail", (0.04, 0, 1.68), (-0.55, 0, 1.78), 0.045, 0.012, "ink", 5)  # blown back
+limb("Collar", (0.08, 0, 1.4), (0.12, 0, 1.52), 0.2, 0.09, "robe", 8)
 # kasa (conical straw hat): wide, flat cone
 bpy.ops.mesh.primitive_cone_add(vertices=14, radius1=0.46, radius2=0.03, depth=0.2,
                                 location=(0.16, 0, 1.86))
@@ -131,6 +134,22 @@ kasa = bpy.context.object
 kasa.name = "Kasa"
 kasa.rotation_euler = (0, math.radians(-8), 0)
 finish(kasa, "robe")
+
+# haori skirt flaps, angular, blown back
+for n, (zt, zb, y0) in enumerate(((1.02, 0.52, 0.16), (1.0, 0.6, -0.16))):
+    fb = bmesh.new()
+    pts = [(0.0, y0, zt), (-0.1, y0, zb + 0.1), (-0.55, y0 * 1.6, zb + 0.12), (-0.38, y0 * 1.4, zb - 0.06),
+           (-0.62, y0 * 1.7, zb - 0.2), (-0.25, y0 * 1.2, zb - 0.2), (0.02, y0, zb - 0.05)]
+    vv = [fb.verts.new(p) for p in pts]
+    fb.faces.new(vv)
+    me = bpy.data.meshes.new("Flap%d" % n)
+    fb.to_mesh(me)
+    fb.free()
+    fo = bpy.data.objects.new("Flap%d" % n, me)
+    bpy.context.collection.objects.link(fo)
+    me.materials.append(MAT["robe"])
+    for p in me.polygons:
+        p.use_smooth = False
 
 # sword arm (near, raised) and trailing arm
 sh_f, el_f, hand_f = (0.18, 0.12, 1.47), (0.46, 0.2, 1.52), (0.62, 0.14, 1.66)
@@ -161,7 +180,18 @@ def box(bm, x0, x1, hy, hz, taper=1.0):
 
 box(bm, -0.22, 0.0, 0.018, 0.018)            # tsuka (handle)
 box(bm, 0.0, 0.04, 0.05, 0.05)               # tsuba (guard)
-box(bm, 0.04, 1.05, 0.006, 0.026, 0.55)      # blade, tapering to the tip
+# blade: 12 cross-sections along a gentle curve (sori), tapering to the tip
+secs = []
+for k in range(13):
+    s = k / 12
+    x, z0 = 0.04 + 1.0 * s, -0.09 * s * s
+    h = 0.026 * (1 - 0.45 * s)
+    secs.append([bm.verts.new((x, sy * 0.006 * (1 - 0.5 * s), z0 + sz * h))
+                 for sy, sz in ((-1, -1), (1, -1), (1, 1), (-1, 1))])
+for a, b in zip(secs, secs[1:]):
+    for i in range(4):
+        bm.faces.new((a[i], a[(i + 1) % 4], b[(i + 1) % 4], b[i]))
+bm.faces.new(secs[-1])
 mesh = bpy.data.meshes.new("Katana")
 bm.to_mesh(mesh)
 bm.free()
@@ -211,7 +241,7 @@ bpy.context.collection.objects.link(root)
 for o in list(bpy.context.collection.objects):
     if o is not root:
         o.parent = root
-root.rotation_euler = (0, 0, math.radians(-14))
+root.rotation_euler = (0, 0, math.radians(-18))
 
 # -------------------------------------------------------------------- camera
 cam_data = bpy.data.cameras.new("Cam")
@@ -294,6 +324,7 @@ print("rendered", RENDER_PATH)
 os.makedirs(os.path.dirname(GLB_PATH), exist_ok=True)
 bpy.ops.export_scene.gltf(filepath=GLB_PATH, export_format="GLB", use_visible=True)
 print("exported", GLB_PATH, os.path.getsize(GLB_PATH), "bytes")
+
 
 
 
