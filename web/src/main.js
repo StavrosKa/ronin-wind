@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
+import { DRACOLoader } from 'three/examples/jsm/loaders/DRACOLoader.js';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 import { U, SUN_DIR, makeSky, makeEnvironment, makeGround, makeParticles } from './sky.js';
 import { loadFigure } from './figure.js';
@@ -13,7 +14,8 @@ renderer.shadowMap.enabled = true;
 renderer.setPixelRatio(Math.min(devicePixelRatio, 1.5));
 stage.insertBefore(renderer.domElement, stage.firstChild);
 
-const figureLoad = loadFigure(new GLTFLoader(), '/models/ronin.glb'); // fetch + parse while the rest of the scene is set up
+const gltfLoader = new GLTFLoader().setDRACOLoader(new DRACOLoader().setDecoderPath('/draco/'));
+const figureLoad = loadFigure(gltfLoader, '/models/ronin.glb'); // fetch + parse while the rest of the scene is set up
 const camera = new THREE.PerspectiveCamera(30, 16 / 9, 0.1, 250);
 const scene = new THREE.Scene();
 scene.add(camera);

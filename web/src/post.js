@@ -59,7 +59,7 @@ export function createPost(renderer) {
   const rt = new THREE.WebGLRenderTarget(16, 16, { type: THREE.HalfFloatType, samples: 4 });
   const mat = new THREE.ShaderMaterial({
     uniforms: {
-      tDiffuse: { value: rt.texture }, uRes: { value: new THREE.Vector2(16, 16) }, uPaint: { value: 0.8 },
+      tDiffuse: { value: rt.texture }, uRes: { value: new THREE.Vector2(16, 16) }, uPaint: { value: 0.4 },
       uTime: { value: 0 }, uGrain: { value: 1 }, uR: { value: RAMPS.charcoal.map((c) => new THREE.Vector3(...c)) },
     },
     vertexShader: 'void main(){ gl_Position = vec4(position.xy, 0., 1.); }',
