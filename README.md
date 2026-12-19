@@ -2,6 +2,8 @@
 
 THE RONIN: a rigged, animated 3D samurai rendered live as a monochrome sumi-e ink painting in Three.js. Private project, not published. `PROMPT.md` is the first brief; the current build follows the later "Hybrid Sumi-e" brief. `mockup/` holds the first visual reference; do not edit it.
 
+![THE RONIN, drawing the katana, in the live viewer](docs/ronin.jpg)
+
 Everything lives in `samurai-sumi-e/`.
 
 ## Setup
