@@ -1,6 +1,6 @@
 ﻿# ronin-wind
 
-THE RONIN: a rigged, animated 3D samurai rendered live as a monochrome sumi-e ink painting in Three.js. Private project, not published. `PROMPT.md` is the first brief; the current build follows the later "Hybrid Sumi-e" brief. `mockup/` holds the first visual reference; do not edit it.
+THE RONIN: a rigged, animated 3D samurai rendered live as a monochrome sumi-e ink painting in Three.js. `PROMPT.md` holds the "Hybrid Sumi-e" brief this build follows (the first brief is in git history). `mockup/` holds the first visual reference; do not edit it.
 
 ![THE RONIN, drawing the katana, in the live viewer](docs/ronin.jpg)
 
@@ -32,7 +32,7 @@ Each stage is a headless script that opens the previous stage's `.blend` from `b
 | `build_all.py` | Runs the five stages in order, one Blender process each. |
 | `preview.py` | Workbench preview sheets of any stage, pose and view, for checking geometry. |
 
-`blender/source/` holds the inputs: `base_body.blend` (body from Blender Studio's *Human Base Meshes* v1.4.1, CC0; `extract_body.py` re-extracts it from the bundle) and `mixamo_soldier_anims.glb` (skeleton and Idle/Walk clips, from three.js's `Soldier.glb` example, Mixamo).
+`blender/source/` holds the inputs: `base_body.blend` (body from Blender Studio's *Human Base Meshes* v1.4.1, CC0; `extract_body.py` re-extracts it from the bundle). The Mixamo skeleton and Idle/Walk clips come from three.js's `Soldier.glb` example; `01_rig.py` downloads it to `source/mixamo_soldier_anims.glb` on first run (pinned to three.js r187, hash-checked), because Mixamo's terms do not allow redistributing the raw file. For the same reason `blender/samurai.blend` is not in the repo: `npm run model` creates it.
 
 ## Viewer (`src/`)
 - `ink-shader.js`: patches the GLTF materials. Lit tone is quantised into three ink washes with ragged noise edges, plus screen-space dry-brush hatching in the half-tones, a fresnel rim and an inverted-hull outline whose width varies.
@@ -44,3 +44,8 @@ Each stage is a headless script that opens the previous stage's `.blend` from `b
 Keys: 1–4 change clip, R resets the view, F toggles fullscreen, I opens the note, Esc closes it. Drag to orbit, scroll or pinch to zoom, right-drag to raise or lower the view. Portrait screens get a wider field of view so the figure still fits.
 
 Debug: open `?debug`. `window.__seek(clip, seconds, {position, target})` freezes the loop, poses the mixer and renders one frame (for screenshots). `window.__ronin` exposes the scene, camera, controls and mixer.
+
+## Credits
+- Body: [Human Base Meshes](https://www.blender.org/download/demo-files/) by Blender Studio, CC0.
+- Skeleton and Idle/Walk motion: [Mixamo](https://www.mixamo.com) (Adobe), via three.js's `Soldier.glb` example, used under Mixamo's royalty-free terms. Only the baked result inside `public/models/samurai.glb` is distributed here.
+- [three.js](https://threejs.org) (MIT), [glTF Transform](https://gltf-transform.dev) (MIT), [Vite](https://vite.dev) (MIT).

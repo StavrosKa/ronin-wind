@@ -1,7 +1,7 @@
 """Stage 1: realistic body + Mixamo skeleton fitted to it, body re-posed into the skeleton's T rest.
 
 Body: Blender Studio "Human Base Meshes" realistic male (CC0), extracted to source/base_body.blend.
-Skeleton + Idle/Walk clips: Mixamo rig from three.js's Soldier.glb (source/mixamo_soldier_anims.glb).
+Skeleton + Idle/Walk clips: Mixamo rig from three.js's Soldier.glb, fetched to source/mixamo_soldier_anims.glb on first run.
 Fit: joints are measured on the A-posed body, bones keep the Mixamo rest orientation (so the
 Mixamo clips transfer unchanged), the body is skinned in A pose, posed into T and frozen there.
 
@@ -24,7 +24,20 @@ body = link(to.objects[0])
 V = np.array([v.co[:] for v in body.data.vertices])
 
 # ---------------------------------------------------------------- Mixamo skeleton + clips
-bpy.ops.import_scene.gltf(filepath=os.path.join(HERE, 'source', 'mixamo_soldier_anims.glb'))
+# Mixamo terms forbid redistributing the raw file, so it is fetched (pinned + hash-checked), not committed.
+SOLDIER = os.path.join(HERE, 'source', 'mixamo_soldier_anims.glb')
+SOLDIER_URL = 'https://raw.githubusercontent.com/mrdoob/three.js/r187/examples/models/gltf/Soldier.glb'
+SOLDIER_SHA256 = 'dfb230fc1f942f259dd00281a1186953ad602fc5d69067ce63e24b2aa439736b'
+if not os.path.exists(SOLDIER):
+    import urllib.request
+    print('fetching', SOLDIER_URL, flush=True)
+    urllib.request.urlretrieve(SOLDIER_URL, SOLDIER + '.part')
+    os.replace(SOLDIER + '.part', SOLDIER)
+import hashlib
+with open(SOLDIER, 'rb') as f:
+    if hashlib.sha256(f.read()).hexdigest() != SOLDIER_SHA256:
+        raise SystemExit(f'{SOLDIER}: unexpected contents (sha256 mismatch); delete it to re-fetch')
+bpy.ops.import_scene.gltf(filepath=SOLDIER)
 arm = bpy.data.objects['Character']
 for o in list(bpy.data.objects):
     if o is not arm and o is not body:

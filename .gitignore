@@ -5,3 +5,5 @@ dist/
 __pycache__/
 samurai-sumi-e/blender/_stages/
 samurai-sumi-e/public/models/samurai.raw.glb
+samurai-sumi-e/blender/source/mixamo_soldier_anims.glb
+samurai-sumi-e/blender/samurai.blend
