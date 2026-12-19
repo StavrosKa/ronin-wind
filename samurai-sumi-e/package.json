@@ -1,0 +1,19 @@
+{
+  "name": "samurai-sumi-e",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "model": "blender -b --factory-startup --python-exit-code 1 -P blender/build_all.py",
+    "optimize": "gltf-transform optimize public/models/samurai.raw.glb public/models/samurai.glb --compress meshopt --texture-compress webp --texture-size 512 --flatten false --join false --instance false --palette false --simplify false"
+  },
+  "dependencies": {
+    "three": "^0.187.0"
+  },
+  "devDependencies": {
+    "@gltf-transform/cli": "^4.2.0",
+    "vite": "^8.4.4"
+  }
+}

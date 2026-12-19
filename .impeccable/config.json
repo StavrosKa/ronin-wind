@@ -1,0 +1,17 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "cream-palette",
+        "value": "*",
+        "files": [
+          "samurai-sumi-e/index.html"
+        ],
+        "createdAt": "2026-12-19T23:14:29.705Z",
+        "reason": "brief requires off-white paper ground for the sumi-e style (user's pasted brief: 'off-white paper')"
+      }
+    ]
+  }
+}
