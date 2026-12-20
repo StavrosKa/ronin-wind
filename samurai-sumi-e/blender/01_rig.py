@@ -231,6 +231,32 @@ for pb in arm.pose.bones:
     pb.matrix_basis.identity()
 bpy.ops.object.mode_set(mode='OBJECT')
 
+# ---------------------------------------------------------------- slimmer build
+# each vertex moves toward the axis of the bones it is skinned to, so limbs and torso thin out
+# while bone lengths and joint positions stay put; head, hands and feet keep their size
+def slim_of(nm):
+    if any(k in nm for k in ('Head', 'Hand', 'Foot', 'Toe')):
+        return 1.0
+    return (1.0 + SLIM) / 2 if 'Neck' in nm else SLIM
+inv = body.matrix_world.inverted() @ arm.matrix_world
+names = [g.name for g in body.vertex_groups]
+bones = {i: arm.data.bones.get(n) for i, n in enumerate(names)}
+Vb = np.array([v.co[:] for v in body.data.vertices])
+acc = np.zeros_like(Vb); wsum = np.zeros(len(Vb))
+for v in body.data.vertices:
+    for g in v.groups:
+        b = bones.get(g.group)
+        if b is None or g.weight <= 0:
+            continue
+        h = np.array((inv @ b.head_local)[:]); tl = np.array((inv @ b.tail_local)[:])
+        d = tl - h; x = Vb[v.index]
+        q = h + d * np.clip(np.dot(x - h, d) / max(np.dot(d, d), 1e-9), 0.0, 1.0)
+        acc[v.index] += g.weight * (q + slim_of(b.name) * (x - q)); wsum[v.index] += g.weight
+has = wsum > 0
+Vb[has] = acc[has] / wsum[has, None]
+body.data.vertices.foreach_set('co', Vb.ravel())
+body.data.update()
+
 for a in bpy.data.actions:
     a.use_fake_user = True
 save_blend(stage('01_rig'))
