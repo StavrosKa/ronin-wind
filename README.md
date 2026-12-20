@@ -26,8 +26,8 @@ Each stage is a headless script that opens the previous stage's `.blend` from `b
 
 | Script | Does |
 |---|---|
-| `01_rig.py` | Imports the CC0 base body and the Mixamo skeleton + clips, measures joints on the body, fits the 49-bone rig, auto-weights, poses to T and freezes it as the rest pose, then slims torso and limbs toward their bone axes (`SLIM` in `common.py`, 0.83). |
-| `02_outfit.py` | Builds the outfit on the body: kosode, juban, hakama, obi, kyahan, tabi, waraji, mask, hair; dō, kusazuri, sode, kote, suneate with lacing; kasa; katana and wakizashi with saya; cloth strips with their own bone chains. Skin weights are transferred from the body. |
+| `01_rig.py` | Imports the CC0 base body and the Mixamo skeleton + clips, measures joints on the body, fits the 49-bone rig, auto-weights, poses to T and freezes it as the rest pose, then slims torso and limbs toward their bone axes (`SLIM` in `common.py`). |
+| `02_outfit.py` | Builds the outfit on the body: kosode, juban, hakama, obi, kyahan, tabi, waraji, mask, hair; dō, kusazuri, sode, kote, suneate with lacing; kasa; katana and wakizashi with saya; cloth strips with their own bone chains. Skin weights are transferred from the body. At the end body and outfit are slimmed together (`OUTFIT_SLIM`), so armour and sandals keep their proportions. |
 | `03_materials.py` | Principled BSDF materials with procedural albedo and normal textures (written to `public/textures/`). |
 | `04_animate.py` | Bakes the clips: Idle, Walk, Wind (cloth secondary motion) and Draw (IK-driven draw, kamae, sheathe; the katana bone follows the hand). |
 | `export.py` | Saves `blender/samurai.blend`, exports the raw GLB, then re-imports it to validate. |
@@ -39,6 +39,7 @@ Each stage is a headless script that opens the previous stage's `.blend` from `b
 ## Viewer (`src/`)
 - `ink-shader.js`: patches the GLTF materials. Lit tone is quantised into three ink washes with ragged noise edges, plus screen-space dry-brush hatching in the half-tones, a fresnel rim and an inverted-hull outline whose width varies.
 - `effects.js`: post pass. Procedural paper (fibres, stains, dry-brush ensō, ground wash), ink bleed at the silhouette, grain, vignette.
+- `garments.js`: hover labels. A one-pixel GPU pick under the mouse names the piece of the outfit (kasa, hakama, sode...) with a line on what it is.
 - `scene.js`: lights (key, fill, rim), shadow ground, ink pool, mist sprites that fade when they come between camera and figure.
 - `camera.js` and `controls.js`: home framing, eased reset, orbit with zoom limits and vertical-only pan.
 - `animation.js`: AnimationMixer clips with crossfades.

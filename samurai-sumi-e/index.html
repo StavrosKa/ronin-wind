@@ -63,6 +63,14 @@
     #veil p { margin: 18px 0 0; text-align: center; font-size: 12px; letter-spacing: 0.35em; color: var(--ink-3); }
     @keyframes spread { 0%, 100% { transform: scale(0.75); opacity: 0.85; } 50% { transform: scale(1.1); opacity: 1; } }
 
+    /* garment label under the mouse */
+    #garment { position: fixed; z-index: 4; max-width: 260px; padding: 10px 14px 11px; pointer-events: none;
+               background: rgba(238, 233, 222, 0.92); border-left: 2px solid var(--ink); font-size: 13px; line-height: 1.5; color: var(--ink-2); }
+    #garment[hidden] { display: none; }
+    #garment .g-head { display: flex; align-items: baseline; gap: 10px; margin-bottom: 3px; }
+    #garment .g-name { font-size: 13px; letter-spacing: 0.24em; color: var(--ink); }
+    #garment .g-kanji { font-size: 15px; color: var(--ink-3); }
+    #garment p { margin: 0; }
     @media (max-width: 1360px) { .hint { display: none; } }
     @media (max-width: 640px) {
       .clips::before, .hint { display: none; }
@@ -93,7 +101,8 @@
   </nav>
 
   <nav class="ui clips" id="clips" aria-label="Movement"></nav>
-  <div class="ui hint">drag · orbit &nbsp; scroll · near / far &nbsp; right-drag · rise</div>
+  <div id="garment" hidden aria-hidden="true"><div class="g-head"><span class="g-name"></span><span class="g-kanji"></span></div><p class="g-text"></p></div>
+  <div class="ui hint">drag · orbit &nbsp; scroll · near / far &nbsp; right-drag · rise &nbsp; hover · names</div>
 
   <aside id="info" hidden aria-labelledby="info-title">
     <button id="info-close" aria-label="Close">close</button>

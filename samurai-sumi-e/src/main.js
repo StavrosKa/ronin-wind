@@ -7,12 +7,14 @@ import { createControls } from './controls.js';
 import { createAnimation, CLIPS } from './animation.js';
 import { applyInk, inkUniforms } from './ink-shader.js';
 import { createEffects } from './effects.js';
+import { createGarmentHover } from './garments.js';
 
 const stage = document.getElementById('stage');
 const { renderer, scene, mist } = createScene(stage);
 const camera = createCamera();
 const controls = createControls(camera, renderer.domElement);
 const effects = createEffects(renderer);
+const garments = createGarmentHover(renderer, camera, document.getElementById('garment'));
 inkUniforms.uPx.value = renderer.getPixelRatio();
 
 function resize() {
@@ -83,6 +85,7 @@ loader.load(
     applyInk(root);
     scene.add(root);
     anim = createAnimation(root, gltf.animations);
+    garments.setTargets(root);
     setClip('Idle');
     // reveal once the first ink frame is on screen
     requestAnimationFrame(() => requestAnimationFrame(() => document.body.classList.add('ready')));
@@ -110,6 +113,7 @@ function frame() {
   }
   if (homing && homing(dt)) homing = null;
   controls.update();
+  garments.update(performance.now());
   effects.render(scene, camera, t);
 }
 renderer.setAnimationLoop(frame);
