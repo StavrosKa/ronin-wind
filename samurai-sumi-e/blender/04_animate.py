@@ -213,6 +213,17 @@ def hand_frame(grip, side):
     return m
 
 
+def palm_target(grip, side):
+    """Where the palm centre should sit for that grip: against the handle, on the palm side."""
+    g = grip.to_3x3()
+    pn = (-g.col[2] * 0.6 + (g.col[1] if side == 'Left' else -g.col[1]) * 0.8).normalized()
+    return grip.translation - pn * 0.025
+
+
+def palm_point(M, side):
+    return (M[P + side + 'Hand'].translation + M[P + side + 'HandMiddle1'].translation) / 2
+
+
 # IK rig (temporary)
 targets = {}
 for side in ('Left', 'Right'):
@@ -255,28 +266,36 @@ for f in range(LEN + 1):
     wL = lerp_frame(wL_saya, hand_frame(K @ GRIP_L, 'Left'), on_tsuka)
     inflR = span(f, r0, r1) * (1 - span(f, *KEYS['back']))
     inflL = span(f, r0 + 2, r1 - 4) * (1 - span(f, KEYS['back'][0] - 4, KEYS['back'][1] - 2))
-    targets['Right'].location = rig.matrix_world @ wR.translation
-    targets['Left'].location = rig.matrix_world @ wL.translation
-    rig.pose.bones[P + 'RightForeArm'].constraints[0].influence = inflR
-    rig.pose.bones[P + 'LeftForeArm'].constraints[0].influence = inflL
-    bpy.context.view_layer.update()
-    M = {pb.name: pb.matrix.copy() for pb in rig.pose.bones}
-    M0 = dict(M)
-    # hands: blend the idle orientation into the grip orientation, keep the IK wrist position
-    for side, w, infl in (('Right', wR, inflR), ('Left', wL, inflL)):
-        n = P + side + 'Hand'
-        cur = M[n]
-        l, r, _ = cur.decompose()
-        M[n] = Matrix.LocRotScale(l, r.slerp(w.to_quaternion(), infl), None)
-        # fingers curl around the grip: children follow the new hand frame
-        for b in sorted(rig.data.bones[n].children_recursive, key=lambda b: len(b.parent_recursive)):
-            par = b.parent.name
-            local = M0[par].inverted() @ M0[b.name]
-            nm = b.name[len(P + side + 'Hand'):]
-            fam = ''.join(ch for ch in nm if ch.isalpha())
-            j = int(nm[-1]) - 1 if nm[-1].isdigit() else 0
-            curl = CURL.get(fam, (0, 0, 0))[min(j, 2)] * infl
-            M[b.name] = M[par] @ local @ Matrix.Rotation(curl, 4, 'X')
+    # the wrist target is an estimate; measure where the palm really lands and re-aim the IK until it is on the handle
+    pR = palm_target(K @ GRIP_R, 'Right')
+    pL = palm_target(saya @ SAYA_L @ Matrix.Rotation(math.pi, 4, 'X'), 'Left').lerp(palm_target(K @ GRIP_L, 'Left'), on_tsuka)
+    corr = {'Right': Vector(), 'Left': Vector()}
+    for it in range(4):
+        targets['Right'].location = rig.matrix_world @ (wR.translation + corr['Right'])
+        targets['Left'].location = rig.matrix_world @ (wL.translation + corr['Left'])
+        rig.pose.bones[P + 'RightForeArm'].constraints[0].influence = inflR
+        rig.pose.bones[P + 'LeftForeArm'].constraints[0].influence = inflL
+        bpy.context.view_layer.update()
+        M = {pb.name: pb.matrix.copy() for pb in rig.pose.bones}
+        M0 = dict(M)
+        # hands: blend the idle orientation into the grip orientation, keep the IK wrist position
+        for side, w, infl in (('Right', wR, inflR), ('Left', wL, inflL)):
+            n = P + side + 'Hand'
+            cur = M[n]
+            l, r, _ = cur.decompose()
+            M[n] = Matrix.LocRotScale(l, r.slerp(w.to_quaternion(), infl), None)
+            # fingers curl around the grip: children follow the new hand frame
+            for b in sorted(rig.data.bones[n].children_recursive, key=lambda b: len(b.parent_recursive)):
+                par = b.parent.name
+                local = M0[par].inverted() @ M0[b.name]
+                nm = b.name[len(P + side + 'Hand'):]
+                fam = ''.join(ch for ch in nm if ch.isalpha())
+                j = int(nm[-1]) - 1 if nm[-1].isdigit() else 0
+                curl = CURL.get(fam, (0, 0, 0))[min(j, 2)] * infl
+                M[b.name] = M[par] @ local @ Matrix.Rotation(curl, 4, 'X')
+        # only once the arm is mostly on IK: at low influence a moved target barely moves the hand and would run away
+        for side, want, infl in (('Right', pR, inflR), ('Left', pL, inflL)):
+            corr[side] += (want - palm_point(M, side)) * max(0.0, min(1.0, infl * 2 - 1))
     # katana follows the right hand rigidly from the grab to the release
     g = KEYS['grip']; rel = KEYS['sheathe'][1]
     if f == g:

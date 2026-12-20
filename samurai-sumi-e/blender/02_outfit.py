@@ -3,7 +3,7 @@ Character left = +X, front = -Y, metres.
 
 blender -b --factory-startup -P blender/02_outfit.py
 """
-import bpy, sys, os, math, random
+import bpy, sys, os, math, random, types
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from geo import *
 
@@ -92,6 +92,7 @@ def leg_center(z, sx):
     return c, r
 
 
+HAKAMA_PUFF = 0.5  # how far the legs balloon out from the body
 bm, uvl = new_bm()
 for sx in (1, -1):
     rows = []
@@ -100,7 +101,7 @@ for sx in (1, -1):
         t = j / (len(zs) - 1)
         c, r = bd.ring(min(z, 1.0), sel=(X * sx > -0.01) & (AX < 0.24), nb=64)
         cx, cy = c.x, c.y
-        bulge = 0.035 + 0.085 * math.sin(min(t / 0.8, 1.0) * math.pi * 0.6) - (0.075 * ((t - 0.86) / 0.14) ** 1.3 if t > 0.86 else 0)
+        bulge = HAKAMA_PUFF * (0.035 + 0.085 * math.sin(min(t / 0.8, 1.0) * math.pi * 0.6) - (0.075 * ((t - 0.86) / 0.14) ** 1.3 if t > 0.86 else 0))
         row = []
         for i in range(96):
             a = i / 96
@@ -186,11 +187,23 @@ for sx in (1, -1):
     grid(bm, rows, uvl=uvl, uv=(2, 6))
     # straps: toe thong to ankle loops
     toe = Vector((cxy[0] - sx * 0.01, ymin + 0.035, 0.012))
+    TABI = 0.007 + 0.003 + 0.0045  # sock offset + its thickness + strap radius
+
+    def on_foot(q, lift, side=False):
+        # straps lie on the tabi: nearest foot vertex, pushed out past the sock by the strap radius;
+        # side=True skips the sole and the top of the foot (a heel strap must lie on the heel's flank)
+        for _, i, _ in bd.kd.find_n(q, 40):
+            if not side or abs(bd.N[i][2]) < 0.5:
+                return Vector(bd.V[i]) + Vector(bd.N[i]) * lift
+        return q
+
     for side in (-1, 1):
         a = Vector((cxy[0] + side * 0.045, ymax - 0.05, 0.004))
-        ank = Vector((cxy[0] + side * 0.04, ymax - 0.06, 0.075))
-        add_tube(bm, [toe, toe.lerp(ank, 0.35) + Vector((0, 0, 0.035)), toe.lerp(ank, 0.7) + Vector((side * 0.01, 0, 0.03)), ank], 0.0045, seg=5, uvl=uvl)
-        add_tube(bm, [a, a + Vector((0, 0, 0.04)), ank], 0.004, seg=5, uvl=uvl)
+        ank = on_foot(Vector((cxy[0] + side * 0.04, ymax - 0.06, 0.075)), TABI)
+        guide = [toe.lerp(ank, 0.35) + Vector((0, 0, 0.035)), toe.lerp(ank, 0.7) + Vector((side * 0.01, 0, 0.03))]
+        add_tube(bm, [toe] + [on_foot(q, TABI) for q in guide] + [ank], 0.0045, seg=5, uvl=uvl)
+        heel = on_foot(a + Vector((0, 0, 0.025)), TABI, side=True)
+        add_tube(bm, [Vector((heel.x, heel.y, 0.004)), heel, on_foot(heel.lerp(ank, 0.5), TABI, side=True), ank], 0.004, seg=5, uvl=uvl)
     c, r = bd.ring(0.085, sel=X * sx > 0, nb=32, margin=0.012)
     add_tube(bm, [Vector((c.x + math.cos(k / 24 * TAU) * interp_ring(r, k / 24), c.y + math.sin(k / 24 * TAU) * interp_ring(r, k / 24), 0.085)) for k in range(25)], 0.004, seg=5, uvl=uvl)
 waraji = mesh_obj('Waraji', bm)
@@ -325,7 +338,22 @@ done(lace, 'M_Lacing', 'transfer', k=40, power=1.0, allowed=['Spine', 'Spine1', 
 # --- kusazuri: seven tassets of five lames hanging from the dō
 bm, uvl = new_bm()
 lace_bm, luvl = new_bm()
-c, r = bd.ring(0.86, sel=AX < 0.25, nb=64, smooth=6)
+c, r = bd.ring(0.86, sel=AX < 0.25, nb=64, smooth=6)  # centre for the weights below
+
+
+HAK = types.SimpleNamespace(V=np.array([v.co[:] for v in hakama.data.vertices]))
+
+
+def kz_pts(z, n, extra, a0, a1):
+    """Row of a lame at height z, just outside the hakama itself there (measured on its mesh, pleats and
+    the bulge between the legs included), so the tassets hang close at the waist and nothing pokes through."""
+    cz, rz = BodyData.ring(HAK, min(z, 1.02), nb=64, half=0.012, smooth=6)
+    rz = np.max([np.roll(rz, s) for s in range(-6, 7)], axis=0)  # bridge the dip between the legs
+    # snug under the dō, more room lower down where the legs swing forward under the lames
+    room = 0.02 + 0.07 * max(0.0, min(1.0, (0.975 - z) / 0.35))
+    return ring_pts(cz, rz, z, n, add=room + extra, a0=a0, a1=a1, closed=False)
+
+
 PANELS = 7
 panel_verts = []
 for k in range(PANELS):
@@ -333,10 +361,9 @@ for k in range(PANELS):
     span = 1.0 / PANELS * 0.62
     for i in range(5):
         zt = 0.975 - i * 0.068
-        add = 0.12 + i * 0.02
-        rows = [ring_pts(c, r, zt - 0.082, 10, add=add + 0.012, a0=ac - span * (1 + i * 0.06), a1=ac + span * (1 + i * 0.06), closed=False),
-                ring_pts(c, r, zt - 0.07, 10, add=add + 0.009, a0=ac - span * (1 + i * 0.06), a1=ac + span * (1 + i * 0.06), closed=False),
-                ring_pts(c, r, zt, 10, add=add, a0=ac - span * (1 + i * 0.05), a1=ac + span * (1 + i * 0.05), closed=False)]
+        rows = [kz_pts(zt - 0.082, 10, 0.012, ac - span * (1 + i * 0.06), ac + span * (1 + i * 0.06)),
+                kz_pts(zt - 0.07, 10, 0.009, ac - span * (1 + i * 0.06), ac + span * (1 + i * 0.06)),
+                kz_pts(zt, 10, 0.0, ac - span * (1 + i * 0.05), ac + span * (1 + i * 0.05))]
         if random.random() < 0.15:  # a bent lame
             for row in rows:
                 for q in row:
@@ -345,7 +372,7 @@ for k in range(PANELS):
         panel_verts.append((k, i, vs))
     for col in np.linspace(-0.7, 0.7, 4):
         a = ac + span * col
-        pts = [ring_pts(c, r, 0.975 - i * 0.068 + dz, 1, add=0.126 + i * 0.02 + (0.006 if dz else 0), a0=a, a1=a, closed=False)[0] for i in range(5) for dz in (0.0, -0.05)]
+        pts = [kz_pts(0.975 - i * 0.068 + dz, 1, 0.006 + (0.006 if dz else 0), a, a)[0] for i in range(5) for dz in (0.0, -0.05)]
         add_tube(lace_bm, pts, 0.0035, seg=4, uvl=luvl)
 kusa = mesh_obj('Kusazuri', bm)
 solidify(kusa, 0.006)
@@ -733,6 +760,57 @@ dead = [f for f in bm.faces if all(inner[v.index] for v in f.verts)]
 bmesh.ops.delete(bm, geom=dead, context='FACES')
 bm.to_mesh(body.data); bm.free()
 smooth(body)
+
+# ======================================================================= slimmer, outfit included
+# body and everything skinned to it thin out together around the bone axes, so the armour, clothes and
+# sandals shrink in proportion and stay where they sat. Rigid parts (swords, cords) and the cloth strips
+# on their own bone chains are not squeezed: they move with the surface they hang from, bones included.
+def own_bones(o):
+    return [g.name for g in o.vertex_groups if not g.name.startswith(P) and g.name in rig.data.bones]
+
+RIGID = ('Katana', 'Wakizashi', 'Sageo', 'Strip', 'Sash')
+meshes = [o for o in bpy.data.objects if o.type == 'MESH' and o.vertex_groups]
+soft = [o for o in meshes if not o.name.startswith(RIGID)]
+olds, news = [], []
+for o in soft:
+    v0, v1 = slim_mesh(o, rig, OUTFIT_SLIM, feet=True, prefix=P)
+    mw = o.matrix_world
+    olds += [mw @ Vector(p) for p in v0]; news += [mw @ Vector(p) for p in v1]
+kd = kdtree.KDTree(len(olds))
+for i, p in enumerate(olds):
+    kd.insert(p, i)
+kd.balance()
+
+
+def surface_shift(p):
+    return news[kd.find(p)[1]] - olds[kd.find(p)[1]]
+
+
+def anchor(o):
+    if o.name.startswith(('Katana', 'Sageo')):
+        return rig.data.bones['Katana'].head_local.copy()
+    if o.name.startswith('Wakizashi'):
+        return WAK_POS.copy()
+    roots = [rig.data.bones[n] for n in own_bones(o) if rig.data.bones[n].parent and rig.data.bones[n].parent.name.startswith(P)]
+    if roots:
+        return roots[0].head_local.copy()
+    return sum((o.matrix_world @ v.co for v in o.data.vertices), Vector()) / len(o.data.vertices)
+
+
+moved = {}
+for o in [o for o in meshes if o.name.startswith(RIGID)]:
+    d = surface_shift(anchor(o))
+    o.data.transform(Matrix.Translation(o.matrix_world.inverted().to_3x3() @ d))
+    o.data.update()
+    for n in own_bones(o):
+        moved.setdefault(n, d)
+set_active(rig)
+bpy.ops.object.mode_set(mode='EDIT')
+for n, d in moved.items():
+    eb = rig.data.edit_bones[n]
+    eb.head += d; eb.tail += d
+bpy.ops.object.mode_set(mode='OBJECT')
+print('SLIM2 moved', {n: round(d.length, 3) for n, d in moved.items()}, flush=True)
 
 # tidy: limit to 4 weights everywhere and normalise (three.js skins with 4 influences)
 for o in [o for o in bpy.data.objects if o.type == 'MESH']:
