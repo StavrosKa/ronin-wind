@@ -70,3 +70,5 @@ def fcurves(action):
 def report(**kw):
     import json
     print('REPORT ' + json.dumps(kw, default=str))
+
+SLIM = 0.83  # limb and torso thickness factor around the bone axes (01_rig)

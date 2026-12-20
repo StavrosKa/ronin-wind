@@ -26,7 +26,7 @@ Each stage is a headless script that opens the previous stage's `.blend` from `b
 
 | Script | Does |
 |---|---|
-| `01_rig.py` | Imports the CC0 base body and the Mixamo skeleton + clips, measures joints on the body, fits the 49-bone rig, auto-weights, poses to T and freezes it as the rest pose. |
+| `01_rig.py` | Imports the CC0 base body and the Mixamo skeleton + clips, measures joints on the body, fits the 49-bone rig, auto-weights, poses to T and freezes it as the rest pose, then slims torso and limbs toward their bone axes (`SLIM` in `common.py`, 0.83). |
 | `02_outfit.py` | Builds the outfit on the body: kosode, juban, hakama, obi, kyahan, tabi, waraji, mask, hair; dō, kusazuri, sode, kote, suneate with lacing; kasa; katana and wakizashi with saya; cloth strips with their own bone chains. Skin weights are transferred from the body. |
 | `03_materials.py` | Principled BSDF materials with procedural albedo and normal textures (written to `public/textures/`). |
 | `04_animate.py` | Bakes the clips: Idle, Walk, Wind (cloth secondary motion) and Draw (IK-driven draw, kamae, sheathe; the katana bone follows the hand). |
@@ -51,3 +51,6 @@ Debug: open `?debug`. `window.__seek(clip, seconds, {position, target})` freezes
 - Body: [Human Base Meshes](https://www.blender.org/download/demo-files/) by Blender Studio, CC0.
 - Skeleton and Idle/Walk motion: [Mixamo](https://www.mixamo.com) (Adobe), via three.js's `Soldier.glb` example, used under Mixamo's royalty-free terms. Only the baked result inside `public/models/samurai.glb` is distributed here.
 - [three.js](https://threejs.org) (MIT), [glTF Transform](https://gltf-transform.dev) (MIT), [Vite](https://vite.dev) (MIT).
+
+## License
+Code, Blender scripts, shaders and textures: [MIT](LICENSE). Third-party assets listed under Credits keep their own terms: the MIT license does not cover the Mixamo skeleton and Idle/Walk motion baked into `public/models/samurai.glb`.
