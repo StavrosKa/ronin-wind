@@ -1,6 +1,6 @@
 ﻿# ronin-wind
 
-THE RONIN: a rigged, animated 3D samurai rendered live as a monochrome sumi-e ink painting in Three.js. `PROMPT.md` holds the "Hybrid Sumi-e" brief this build follows (the first brief is in git history). `mockup/` holds the first visual reference; do not edit it.
+THE RONIN: a rigged, animated 3D samurai rendered live as a monochrome sumi-e ink painting in Three.js. `mockup/` holds the first visual reference; do not edit it.
 
 ![THE RONIN, drawing the katana, in the live viewer](docs/ronin.jpg)
 
