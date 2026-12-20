@@ -1,5 +1,7 @@
 ﻿# ronin-wind
 
+**[▶ Live viewer](https://stavroska.github.io/ronin-wind/)**
+
 THE RONIN: a rigged, animated 3D samurai rendered live as a monochrome sumi-e ink painting in Three.js. `mockup/` holds the first visual reference; do not edit it.
 
 ![THE RONIN, drawing the katana, in the live viewer](docs/ronin.jpg)

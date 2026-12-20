@@ -77,7 +77,7 @@ controls.addEventListener('start', () => { homing = null; });
 // ---------------------------------------------------------------- model
 const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
 loader.load(
-  '/models/samurai.glb',
+  import.meta.env.BASE_URL + 'models/samurai.glb',
   (gltf) => {
     const root = gltf.scene;
     applyInk(root);
