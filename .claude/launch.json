@@ -1,7 +1,0 @@
-{
-  "version": "0.0.1",
-  "configurations": [
-    { "name": "samurai", "runtimeExecutable": "npm", "runtimeArgs": ["--prefix", "samurai-sumi-e", "run", "dev", "--", "--port", "5174", "--strictPort"], "port": 5174 },
-    { "name": "samurai-dist", "runtimeExecutable": "npm", "runtimeArgs": ["--prefix", "samurai-sumi-e", "run", "preview", "--", "--port", "4174", "--strictPort"], "port": 4174 }
-  ]
-}
